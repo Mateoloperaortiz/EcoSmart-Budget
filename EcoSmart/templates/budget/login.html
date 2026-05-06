@@ -4,103 +4,73 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EcoSmart - Iniciar Sesión</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>EcoSmart — Iniciar sesión</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #0c5aa0 0%, #084a7a 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .auth-card {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            padding: 2.5rem;
-            width: 100%;
-            max-width: 420px;
-        }
-        .brand-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        .brand-logo {
-            max-width: 220px;
-            width: 100%;
-            height: auto;
-            object-fit: contain;
-            display: block;
-            margin: 0 auto;
-        }
-        .form-control:focus {
-            border-color: #0c5aa0;
-            box-shadow: 0 0 0 0.2rem rgba(12,90,160,0.15);
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, #0c5aa0 0%, #084a7a 100%);
-            border: none;
-            padding: 0.7rem;
-            font-weight: 600;
-            border-radius: 10px;
-        }
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #084a7a 0%, #063a61 100%);
-        }
-        .form-label { font-weight: 600; color: #495057; }
-        .divider { border-color: #dee2e6; }
-        .input-group-text { background: #f8f9fa; border-right: none; }
-        .input-group .form-control { border-left: none; }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/ecosmart.css' %}">
 </head>
 <body>
-    <div class="auth-card">
-        <div class="brand-header">
-            <img src="{% static 'img/logo.jpeg' %}" alt="EcoSmart Logo" class="brand-logo">
+<div class="es-auth">
+    <aside class="es-auth__brand">
+        <div class="es-auth__brand-top">
+            <img src="{% static 'img/logo.jpeg' %}" alt="EcoSmart" class="es-auth__brand-logo">
+            <span class="es-auth__brand-name">EcoSmart</span>
         </div>
-
-        <h5 class="fw-bold text-center mb-4" style="color:#0c5aa0;">Iniciar Sesión</h5>
-
-        {% if form.errors %}
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            Usuario o contraseña incorrectos. Intenta de nuevo.
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="es-auth__brand-message">
+            <h2>Toma el control de tus finanzas con claridad.</h2>
+            <p>Registra ingresos y gastos, define presupuestos por categoría y observa tus hábitos para alcanzar tus objetivos de ahorro.</p>
         </div>
-        {% endif %}
+        <div class="es-auth__brand-foot">© 2026 EcoSmart — Gestiona tu futuro financiero</div>
+    </aside>
 
-        <form method="post">
+    <main class="es-auth__form-wrap">
+        <form method="post" class="es-auth__form">
             {% csrf_token %}
-            <div class="mb-3">
-                <label class="form-label"><i class="bi bi-person me-1"></i> Usuario</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-person-fill text-muted"></i></span>
-                    <input type="text" name="username" class="form-control" placeholder="Tu nombre de usuario" required autofocus>
-                </div>
-            </div>
-            <div class="mb-4">
-                <label class="form-label"><i class="bi bi-lock me-1"></i> Contraseña</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-lock-fill text-muted"></i></span>
-                    <input type="password" name="password" class="form-control" placeholder="Tu contraseña" required>
-                </div>
-            </div>
-            <div class="d-grid mb-3">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-box-arrow-in-right me-2"></i>Entrar
-                </button>
-            </div>
-        </form>
 
-        <hr class="divider">
-        <p class="text-center text-muted small mb-0">
-            ¿No tienes cuenta?
-            <a href="{% url 'register' %}" class="fw-bold text-decoration-none" style="color:#0c5aa0;">Regístrate aquí</a>
-        </p>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+            <div>
+                <h1>Bienvenido de vuelta</h1>
+                <p class="es-auth__form-sub">Inicia sesión para continuar gestionando tu dinero.</p>
+            </div>
+
+            {% if form.errors %}
+            <div class="es-alert es-alert--danger" role="alert">
+                <span class="es-alert__icon"><i class="bi bi-x-circle-fill"></i></span>
+                <div class="es-alert__body">Usuario o contraseña incorrectos. Intenta de nuevo.</div>
+            </div>
+            {% endif %}
+
+            <div class="es-field">
+                <label class="es-label" for="id_username">Usuario</label>
+                <div class="es-input-group">
+                    <span class="es-input-group__addon"><i class="bi bi-person"></i></span>
+                    <input id="id_username" name="username" type="text" class="es-input" placeholder="Tu nombre de usuario" required autofocus>
+                </div>
+            </div>
+
+            <div class="es-field">
+                <label class="es-label" for="id_password">Contraseña</label>
+                <div class="es-input-group">
+                    <span class="es-input-group__addon"><i class="bi bi-lock"></i></span>
+                    <input id="id_password" name="password" type="password" class="es-input" placeholder="Tu contraseña" required>
+                </div>
+            </div>
+
+            <button type="submit" class="es-btn es-btn--primary es-btn--lg es-btn--block">
+                <i class="bi bi-box-arrow-in-right"></i> Entrar
+            </button>
+
+            <div class="es-auth__divider"></div>
+
+            <p class="es-text-muted es-fs-sm es-text-center es-m-0">
+                ¿No tienes cuenta?
+                <a href="{% url 'register' %}" class="es-text-primary es-fw-600">Regístrate</a>
+            </p>
+        </form>
+    </main>
+</div>
 </body>
 </html>

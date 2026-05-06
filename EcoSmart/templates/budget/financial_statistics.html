@@ -1,215 +1,172 @@
 {% extends 'base.html' %}
+{% load l10n %}
 
-{% block title %}Estadísticas Financieras{% endblock %}
-
-{% block extra_css %}
-<style>
-    .stat-value { font-size: 1.7rem; font-weight: 700; }
-    .income-color  { color: #198754; }
-    .expense-color { color: #dc3545; }
-    .balance-color { color: #0d6efd; }
-    .savings-color { color: #6f42c1; }
-    .section-label {
-        font-size: .7rem; font-weight: 700; letter-spacing: .1em;
-        text-transform: uppercase; color: #adb5bd; margin-bottom: 1rem;
-    }
-    .progress { height: 8px; border-radius: 10px; }
-</style>
-{% endblock %}
+{% block title %}Estadísticas — EcoSmart{% endblock %}
+{% block page_title %}Estadísticas financieras{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width: 800px;">
-
-    <div class="mb-4">
-<h1 class="h3 fw-bold mb-1">Estadísticas Financieras</h1>
-        <p class="text-muted small mb-0">Indicadores clave de tu situación financiera</p>
+<div class="es-page-head">
+    <div class="es-page-head__text">
+        <span class="es-eyebrow">Análisis</span>
+        <h2 class="es-page-head__title">Indicadores clave</h2>
+        <p class="es-page-head__sub">Vista general de tu salud financiera, promedios y evolución mensual.</p>
     </div>
-
-    <!-- Resumen general -->
-    <p class="section-label">Resumen general</p>
-    <div class="row g-3 mb-4">
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 text-center h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-arrow-down-circle me-1 text-success"></i>Total Ingresos</div>
-                <div class="stat-value income-color">${{ total_ingresos }}</div>
-                <div class="text-muted small mt-1">{{ num_ingresos }} transacción{% if num_ingresos != 1 %}es{% endif %}</div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 text-center h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-arrow-up-circle me-1 text-danger"></i>Total Gastos</div>
-                <div class="stat-value expense-color">${{ total_gastos }}</div>
-                <div class="text-muted small mt-1">{{ num_gastos }} transacción{% if num_gastos != 1 %}es{% endif %}</div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 text-center h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-wallet2 me-1 text-primary"></i>Balance</div>
-                <div class="stat-value {% if balance >= 0 %}balance-color{% else %}expense-color{% endif %}">${{ balance }}</div>
-                <div class="text-muted small mt-1">Ingreso - Gasto</div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-            <div class="card p-3 text-center h-100">
-                <div class="text-muted small mb-1"><i class="bi bi-piggy-bank me-1 text-purple"></i>Tasa de Ahorro</div>
-                <div class="stat-value savings-color">{{ tasa_ahorro }}%</div>
-                <div class="text-muted small mt-1">Del total de ingresos</div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Promedios -->
-    <p class="section-label">Promedios por transacción</p>
-    <div class="row g-3 mb-4">
-
-        <div class="col-sm-6">
-            <div class="card p-3 h-100">
-                <div class="d-flex align-items-center gap-3">
-                    <div style="width:40px;height:40px;border-radius:10px;background:#d1e7dd;color:#0f5132;display:grid;place-items:center;flex-shrink:0;">
-                        <i class="bi bi-graph-up-arrow"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Ingreso promedio</div>
-                        <div class="fw-bold fs-5 income-color">${{ promedio_ingreso }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6">
-            <div class="card p-3 h-100">
-                <div class="d-flex align-items-center gap-3">
-                    <div style="width:40px;height:40px;border-radius:10px;background:#f8d7da;color:#842029;display:grid;place-items:center;flex-shrink:0;">
-                        <i class="bi bi-graph-down-arrow"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small">Gasto promedio</div>
-                        <div class="fw-bold fs-5 expense-color">${{ promedio_gasto }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Categoría top -->
-    {% if top_categoria %}
-    <p class="section-label">Categoría con mayor gasto</p>
-    <div class="card p-3 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-semibold">
-                <i class="bi bi-tag me-1 text-danger"></i>
-                {{ top_categoria.categoria__nombre|default:"Sin categoría" }}
-            </span>
-            <span class="fw-bold expense-color">${{ top_categoria.total }}</span>
-        </div>
-        {% if total_gastos > 0 %}
-        <div class="progress">
-            <div class="progress-bar bg-danger" style="width: {% widthratio top_categoria.total total_gastos 100 %}%"></div>
-        </div>
-        <div class="text-muted small mt-1">
-            {% widthratio top_categoria.total total_gastos 100 %}% del total de gastos
-        </div>
-        {% endif %}
-    </div>
-    {% endif %}
-
-    <!-- Gastos por categoría -->
-    {% if cat_gastos %}
-    <p class="section-label">Gastos por categoría</p>
-    <div class="card p-3 mb-4">
-        <div class="d-flex flex-column gap-2">
-            {% for cat in cat_gastos %}
-            <div>
-                <div class="d-flex justify-content-between small mb-1">
-                    <span class="fw-semibold">{{ cat.categoria__nombre|default:"Sin categoría" }}</span>
-                    <span class="expense-color fw-bold">${{ cat.total }}</span>
-                </div>
-                {% if total_gastos > 0 %}
-                <div class="progress">
-                    <div class="progress-bar bg-danger" style="width: {% widthratio cat.total total_gastos 100 %}%"></div>
-                </div>
-                {% endif %}
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Evolución mensual -->
-    {% if evolucion %}
-    <p class="section-label">Evolución mensual</p>
-    <div class="card p-3 mb-4">
-        {% if mes_mayor_gasto %}
-        <div class="alert alert-warning py-2 small mb-3">
-            <i class="bi bi-exclamation-triangle me-1"></i>
-            Mes con mayor gasto: <strong>{{ mes_mayor_gasto.mes }}</strong> — ${{ mes_mayor_gasto.gasto }}
-        </div>
-        {% endif %}
-        <div class="table-responsive">
-            <table class="table table-sm table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Mes</th>
-                        <th class="text-end income-color">Ingresos</th>
-                        <th class="text-end expense-color">Gastos</th>
-                        <th class="text-end">Balance</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for fila in evolucion %}
-                    <tr>
-                        <td>{{ fila.mes }}</td>
-                        <td class="text-end income-color fw-semibold">${{ fila.ingreso }}</td>
-                        <td class="text-end expense-color fw-semibold">${{ fila.gasto }}</td>
-                        <td class="text-end fw-bold {% if fila.balance >= 0 %}balance-color{% else %}expense-color{% endif %}">
-                            ${{ fila.balance }}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <div style="max-height:300px;" class="mt-3">
-            <canvas id="chartEvolucion"></canvas>
-        </div>
-    </div>
-    {% endif %}
-
-    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Inicio
-    </a>
-
 </div>
+
+<div class="es-grid es-grid--auto-stat es-mb-4">
+    <div class="es-stat">
+        <span class="es-stat__label"><span class="es-stat__icon es-stat__icon--income"><i class="bi bi-arrow-down-left"></i></span> Total ingresos</span>
+        <div class="es-stat__value es-text-success">${{ total_ingresos }}</div>
+        <div class="es-stat__delta">{{ num_ingresos }} {% if num_ingresos == 1 %}transacción{% else %}transacciones{% endif %}</div>
+    </div>
+    <div class="es-stat">
+        <span class="es-stat__label"><span class="es-stat__icon es-stat__icon--expense"><i class="bi bi-arrow-up-right"></i></span> Total gastos</span>
+        <div class="es-stat__value es-text-danger">${{ total_gastos }}</div>
+        <div class="es-stat__delta">{{ num_gastos }} {% if num_gastos == 1 %}transacción{% else %}transacciones{% endif %}</div>
+    </div>
+    <div class="es-stat">
+        <span class="es-stat__label"><span class="es-stat__icon es-stat__icon--balance"><i class="bi bi-wallet2"></i></span> Balance</span>
+        <div class="es-stat__value {% if balance >= 0 %}es-text-primary{% else %}es-text-danger{% endif %}">${{ balance }}</div>
+        <div class="es-stat__delta">Ingresos − gastos</div>
+    </div>
+    <div class="es-stat">
+        <span class="es-stat__label"><span class="es-stat__icon es-stat__icon--savings"><i class="bi bi-piggy-bank"></i></span> Tasa de ahorro</span>
+        <div class="es-stat__value">{{ tasa_ahorro }}%</div>
+        <div class="es-stat__delta">Del total de ingresos</div>
+    </div>
+</div>
+
+<div class="es-grid es-grid--2 es-mb-4">
+    <div class="es-card">
+        <div class="es-card__head">
+            <div class="es-card__title"><i class="bi bi-graph-up-arrow es-text-success"></i> Ingreso promedio</div>
+        </div>
+        <div class="es-stat__value es-text-success">${{ promedio_ingreso }}</div>
+        <div class="es-help">Promedio por transacción</div>
+    </div>
+    <div class="es-card">
+        <div class="es-card__head">
+            <div class="es-card__title"><i class="bi bi-graph-down-arrow es-text-danger"></i> Gasto promedio</div>
+        </div>
+        <div class="es-stat__value es-text-danger">${{ promedio_gasto }}</div>
+        <div class="es-help">Promedio por transacción</div>
+    </div>
+</div>
+
+{% if top_categoria %}
+<div class="es-card es-mb-4">
+    <div class="es-card__head">
+        <div>
+            <div class="es-eyebrow">Categoría destacada</div>
+            <div class="es-card__title">Mayor gasto del periodo</div>
+        </div>
+    </div>
+    <div class="es-row es-row--between es-mb-2">
+        <div class="es-fw-600"><i class="bi bi-tag es-text-danger"></i> {{ top_categoria.categoria__nombre|default:"Sin categoría" }}</div>
+        <div class="es-fw-700 es-text-danger es-numeric">${{ top_categoria.total }}</div>
+    </div>
+    {% if total_gastos > 0 %}
+    <div class="es-progress es-progress--lg">
+        <div class="es-progress__bar es-progress__bar--danger" style="width: {% widthratio top_categoria.total total_gastos 100 %}%"></div>
+    </div>
+    <div class="es-help es-mt-3">{% widthratio top_categoria.total total_gastos 100 %}% del total de gastos</div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if cat_gastos %}
+<div class="es-card es-mb-4">
+    <div class="es-card__head">
+        <div class="es-card__title"><i class="bi bi-bar-chart"></i> Gastos por categoría</div>
+    </div>
+    <div class="es-stack es-stack--sm">
+        {% for cat in cat_gastos %}
+        <div>
+            <div class="es-row es-row--between es-mb-2">
+                <span class="es-fw-600">{{ cat.categoria__nombre|default:"Sin categoría" }}</span>
+                <span class="es-text-danger es-fw-700 es-numeric">${{ cat.total }}</span>
+            </div>
+            {% if total_gastos > 0 %}
+            <div class="es-progress">
+                <div class="es-progress__bar es-progress__bar--danger" style="width: {% widthratio cat.total total_gastos 100 %}%"></div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if evolucion %}
+<div class="es-card es-mb-4">
+    <div class="es-card__head">
+        <div class="es-card__title"><i class="bi bi-calendar3"></i> Evolución mensual</div>
+    </div>
+
+    {% if mes_mayor_gasto %}
+    <div class="es-alert es-alert--warning es-mb-4">
+        <span class="es-alert__icon"><i class="bi bi-exclamation-triangle-fill"></i></span>
+        <div class="es-alert__body">Mes con mayor gasto: <strong>{{ mes_mayor_gasto.mes }}</strong> — ${{ mes_mayor_gasto.gasto }}</div>
+    </div>
+    {% endif %}
+
+    <div class="es-table-wrap es-mb-4">
+        <table class="es-table">
+            <thead>
+                <tr>
+                    <th>Mes</th>
+                    <th class="is-numeric">Ingresos</th>
+                    <th class="is-numeric">Gastos</th>
+                    <th class="is-numeric">Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in evolucion %}
+                <tr>
+                    <td class="is-strong">{{ fila.mes }}</td>
+                    <td class="is-numeric es-text-success es-fw-600">${{ fila.ingreso }}</td>
+                    <td class="is-numeric es-text-danger es-fw-600">${{ fila.gasto }}</td>
+                    <td class="is-numeric es-fw-700 {% if fila.balance >= 0 %}es-text-primary{% else %}es-text-danger{% endif %}">${{ fila.balance }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="es-chart">
+        <canvas id="chartEvolucion"></canvas>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     {% if evolucion %}
-    const labels  = [{% for f in evolucion %}"{{ f.mes }}"{% if not forloop.last %},{% endif %}{% endfor %}];
-    const ingresos = [{% for f in evolucion %}{{ f.ingreso }}{% if not forloop.last %},{% endif %}{% endfor %}];
-    const gastos   = [{% for f in evolucion %}{{ f.gasto }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    const labels   = [{% for f in evolucion %}"{{ f.mes }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+    const ingresos = [{% for f in evolucion %}{{ f.ingreso|unlocalize }}{% if not forloop.last %},{% endif %}{% endfor %}];
+    const gastos   = [{% for f in evolucion %}{{ f.gasto|unlocalize }}{% if not forloop.last %},{% endif %}{% endfor %}];
 
     new Chart(document.getElementById('chartEvolucion'), {
         type: 'bar',
         data: {
             labels: labels,
             datasets: [
-                { label: 'Ingresos', data: ingresos, backgroundColor: '#198754' },
-                { label: 'Gastos',   data: gastos,   backgroundColor: '#dc3545' }
+                { label: 'Ingresos', data: ingresos, backgroundColor: '#16a34a', borderRadius: 6 },
+                { label: 'Gastos',   data: gastos,   backgroundColor: '#ef4444', borderRadius: 6 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'top' } },
-            scales: { y: { beginAtZero: true } }
+            plugins: {
+                legend: { position: 'top', labels: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#0f172a', usePointStyle: true } },
+                tooltip: { backgroundColor: '#0f172a', cornerRadius: 8, padding: 10, titleFont: { family: 'Inter' }, bodyFont: { family: 'Inter' } }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#e5e7eb', drawBorder: false }, ticks: { color: '#64748b', font: { family: 'Inter' } } },
+                x: { grid: { display: false }, ticks: { color: '#64748b', font: { family: 'Inter' } } }
+            }
         }
     });
     {% endif %}

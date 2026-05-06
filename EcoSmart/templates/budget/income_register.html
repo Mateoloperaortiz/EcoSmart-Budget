@@ -1,248 +1,123 @@
 {% extends 'base.html' %}
 
-{% block title %}Registrar Ingreso - EcoSmart{% endblock %}
-
-{% block extra_css %}
-<style>
-    .income-item {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: .85rem 1rem;
-        border-radius: 10px;
-        border: 1px solid #f0f0f0;
-        background: #fff;
-        transition: box-shadow .15s;
-    }
-
-    .income-item:hover {
-        box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
-    }
-
-    .income-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: #d1e7dd;
-        color: #0f5132;
-        display: grid;
-        place-items: center;
-        font-size: 1rem;
-        flex-shrink: 0;
-    }
-
-    .income-desc {
-        font-weight: 600;
-        font-size: .93rem;
-    }
-
-    .income-meta {
-        font-size: .78rem;
-        color: #adb5bd;
-    }
-
-    .income-amount {
-        font-weight: 700;
-        color: #198754;
-        white-space: nowrap;
-    }
-
-    .income-cat {
-        font-size: .7rem;
-        font-weight: 600;
-        background: #f0f0f0;
-        color: #6c757d;
-        border-radius: 6px;
-        padding: .1rem .45rem;
-        margin-left: .4rem;
-    }
-
-    .btn-delete {
-        background: none;
-        border: none;
-        color: #dee2e6;
-        font-size: 1rem;
-        padding: .25rem .4rem;
-        border-radius: 8px;
-        transition: color .15s, background .15s;
-        flex-shrink: 0;
-    }
-
-    .btn-delete:hover {
-        color: #dc3545;
-        background: #fff0f0;
-    }
-
-    .chart-container {
-        position: relative;
-        height: 300px;
-        margin-bottom: 2rem;
-    }
-
-    .card-chart {
-        background: linear-gradient(135deg, #e7f5e9 0%, #f5faf6 100%);
-    }
-</style>
-{% endblock %}
+{% block title %}Registrar ingreso — EcoSmart{% endblock %}
+{% block page_title %}Registrar ingreso{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width: 1200px;">
-
-    <!-- Header -->
-    <div class="mb-4">
-        <span class="badge rounded-pill text-bg-success mb-2 px-3 py-2">
-            <i class="bi bi-wallet2 me-1"></i> Finanzas personales
-        </span>
-        <h1 class="h3 fw-bold mb-1">Registrar Ingreso</h1>
-        <p class="text-muted small mb-0">Añade un nuevo ingreso a tu historial</p>
+<div class="es-page-head">
+    <div class="es-page-head__text">
+        <span class="es-eyebrow">Movimientos · Ingresos</span>
+        <h2 class="es-page-head__title">Suma una nueva entrada</h2>
+        <p class="es-page-head__sub">Registra tus ingresos y observa la distribución por categoría en tiempo real.</p>
     </div>
+</div>
 
-    <!-- Form and Chart Layout -->
-    <div class="row g-4 mb-4">
-
-        <!-- Left Column: Form -->
-        <div class="col-lg-6">
-            <div class="card p-4">
-                <p class="section-label">Nuevo ingreso</p>
-                <form action="" method="POST">
-                    {% csrf_token %}
-
-                    <div class="mb-3">
-                        <label for="descripcion" class="form-label fw-semibold">
-                            <i class="bi bi-pencil me-1 text-muted"></i> Descripción
-                        </label>
-                        <input type="text" name="descripcion" id="descripcion" class="form-control"
-                            placeholder="Ej. Salario mensual, freelance…" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="monto" class="form-label fw-semibold">
-                            <i class="bi bi-cash-coin me-1 text-muted"></i> Monto
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white text-muted">$</span>
-                            <input type="number" name="monto" id="monto" class="form-control" step="0.01"
-                                placeholder="0.00" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="categoria" class="form-label fw-semibold">
-                            <i class="bi bi-tag me-1 text-muted"></i> Categoría
-                            <span class="text-muted fw-normal small ms-1">(opcional)</span>
-                        </label>
-                        <select name="categoria" id="categoria" class="form-select">
-                            <option value="">— Sin categoría —</option>
-                            {% for cat in categorias %}
-                            <option value="{{ cat.id }}">{{ cat.nombre }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-success btn-lg">
-                            <i class="bi bi-plus-circle me-2"></i> Guardar ingreso
-                        </button>
-                    </div>
-                </form>
-            </div>
+<div class="es-grid es-grid--2 es-mb-4">
+    <div class="es-card">
+        <div class="es-card__head">
+            <div class="es-card__title"><i class="bi bi-plus-circle es-text-success"></i> Nuevo ingreso</div>
         </div>
+        <form action="" method="POST" class="es-stack">
+            {% csrf_token %}
 
-        <!-- Right Column: Chart -->
-        <div class="col-lg-6">
-            <div class="card p-4 card-chart">
-                <p class="section-label">Resumen de ingresos por categoría</p>
-                <div class="chart-container">
-                    <canvas id="chartIngresos"></canvas>
-                </div>
-                <div id="emptyChartMessage" class="text-center text-muted py-4" style="display: none;">
-                    <i class="bi bi-graph-up fs-2 d-block mb-2"></i>
-                    <p class="small">No hay datos de ingresos aún</p>
+            <div class="es-field">
+                <label class="es-label" for="descripcion">Descripción</label>
+                <input type="text" name="descripcion" id="descripcion" class="es-input" placeholder="Ej. Salario mensual, freelance…" required>
+            </div>
+
+            <div class="es-field">
+                <label class="es-label" for="monto">Monto</label>
+                <div class="es-input-group">
+                    <span class="es-input-group__addon">$</span>
+                    <input type="number" name="monto" id="monto" class="es-input" step="0.01" placeholder="0.00" required>
                 </div>
             </div>
-        </div>
 
-    </div>
+            <div class="es-field">
+                <label class="es-label" for="categoria">Categoría <span class="es-text-subtle">(opcional)</span></label>
+                <select name="categoria" id="categoria" class="es-select">
+                    <option value="">— Sin categoría —</option>
+                    {% for cat in categorias %}
+                    <option value="{{ cat.id }}">{{ cat.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-    <!-- Filter -->
-    <div class="card p-3 mb-3">
-        <form method="GET" action="" class="d-flex align-items-center gap-2 flex-wrap">
-            <i class="bi bi-funnel text-muted"></i>
-            <select name="categoria" id="f_categoria" class="form-select form-select-sm" style="max-width: 220px;">
-                <option value="">— Todas las categorías —</option>
-                {% for cat in categorias %}
-                <option value="{{ cat.id }}" {% if filtro_categoria == cat.id %}selected{% endif %}>
-                    {{ cat.nombre }}
-                </option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-sm btn-outline-secondary">Filtrar</button>
-            {% if filtro_categoria %}
-            <a href="{% url 'income_register' %}" class="btn btn-sm btn-outline-danger">
-                <i class="bi bi-x"></i> Limpiar
-            </a>
-            {% endif %}
+            <button type="submit" class="es-btn es-btn--primary es-btn--lg es-btn--block">
+                <i class="bi bi-check-circle"></i> Guardar ingreso
+            </button>
         </form>
     </div>
 
-    <!-- Income List -->
-    <h2 class="h5 fw-bold mb-3">Ingresos registrados</h2>
-
-    <div class="d-flex flex-column gap-2">
-        {% for ingreso in ingresos %}
-        <div class="income-item">
-
-            <div class="income-icon">
-                <i class="bi bi-arrow-down-circle-fill"></i>
-            </div>
-            <div class="flex-grow-1">
-                <div class="income-desc">
-                    {{ ingreso.descripcion }}
-                    {% if ingreso.categoria %}
-                    <span class="income-cat">{{ ingreso.categoria }}</span>
-                    {% endif %}
-                </div>
-                <div class="income-meta">{{ ingreso.fecha }}</div>
-            </div>
-
-            <div class="income-amount me-2">+ ${{ ingreso.monto }}</div>
-
-            <!-- Delete button -->
-            <button class="btn-delete" data-bs-toggle="modal" data-bs-target="#modalEliminar"
-                data-id="{{ ingreso.id }}" data-desc="{{ ingreso.descripcion }}" title="Eliminar ingreso">
-                <i class="bi bi-trash3"></i>
-            </button>
-
+    <div class="es-card">
+        <div class="es-card__head">
+            <div class="es-card__title"><i class="bi bi-pie-chart-fill es-text-success"></i> Por categoría</div>
+            <span class="es-card__subtitle">Distribución actual</span>
         </div>
-        {% empty %}
-        <div class="text-center py-5 text-muted">
-            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-            No hay ingresos registrados aún.
-        </div>
-        {% endfor %}
+        <div class="es-chart"><canvas id="chartIngresos"></canvas></div>
     </div>
-
 </div>
 
-<!-- Delete Confirmation Modal -->
+<div class="es-card es-mb-4">
+    <form method="GET" action="" class="es-row es-gap-sm">
+        <i class="bi bi-funnel es-text-muted"></i>
+        <select name="categoria" id="f_categoria" class="es-select es-filter-select">
+            <option value="">— Todas las categorías —</option>
+            {% for cat in categorias %}
+            <option value="{{ cat.id }}" {% if filtro_categoria == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="es-btn es-btn--ghost"><i class="bi bi-funnel"></i> Filtrar</button>
+        {% if filtro_categoria %}
+        <a href="{% url 'income_register' %}" class="es-btn es-btn--soft-danger"><i class="bi bi-x-lg"></i> Limpiar</a>
+        {% endif %}
+    </form>
+</div>
+
+<h3 class="es-section-title">Ingresos registrados</h3>
+
+<div class="es-stack es-stack--sm">
+    {% for ingreso in ingresos %}
+    <div class="es-list-item">
+        <span class="es-list-item__icon es-list-item__icon--income"><i class="bi bi-arrow-down-left"></i></span>
+        <div class="es-list-item__body">
+            <div class="es-list-item__title">{{ ingreso.descripcion }}</div>
+            <div class="es-list-item__meta">
+                <i class="bi bi-calendar3"></i> {{ ingreso.fecha }}
+                {% if ingreso.categoria %} &nbsp;·&nbsp; <span class="es-badge">{{ ingreso.categoria }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="es-list-item__amount es-list-item__amount--income">+ ${{ ingreso.monto }}</div>
+        <div class="es-list-item__actions">
+            <button class="es-btn es-btn--ghost es-btn--icon es-btn--sm" data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                    data-id="{{ ingreso.id }}" data-desc="{{ ingreso.descripcion }}" title="Eliminar ingreso">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </div>
+    </div>
+    {% empty %}
+    <div class="es-card">
+        <div class="es-empty">
+            <div class="es-empty__icon"><i class="bi bi-inbox"></i></div>
+            <div><strong>Sin ingresos aún</strong></div>
+            <div class="es-fs-sm">Registra tu primer ingreso usando el formulario.</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
 <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4 shadow">
-            <div class="modal-body text-center p-4">
-                <div class="mb-3">
-                    <span style="font-size:2.5rem;">🗑️</span>
-                </div>
-                <h5 class="fw-bold mb-1">¿Eliminar ingreso?</h5>
-                <p class="text-muted small mb-4" id="modalDesc">Esta acción no se puede deshacer.</p>
-                <div class="d-flex gap-2 justify-content-center">
-                    <button type="button" class="btn btn-outline-secondary px-6" data-bs-dismiss="modal">
-                        Cancelar
-                    </button>
-                    <form id="formEliminar" method="POST" action="">
+        <div class="modal-content es-modal-card">
+            <div class="modal-body es-modal-body">
+                <div class="es-empty__icon es-empty__icon--danger es-empty__icon--centered"><i class="bi bi-trash3"></i></div>
+                <h3 class="es-mb-2">¿Eliminar ingreso?</h3>
+                <p class="es-text-muted es-fs-sm" id="modalDesc">Esta acción no se puede deshacer.</p>
+                <div class="es-row es-row--center es-gap-sm es-mt-3">
+                    <button type="button" class="es-btn es-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="formEliminar" method="POST" action="" class="es-m-0">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-danger px-6">
-                            <i class="bi bi-trash3 me-1"></i> Eliminar
-                        </button>
+                        <button type="submit" class="es-btn es-btn--danger"><i class="bi bi-trash3"></i> Eliminar</button>
                     </form>
                 </div>
             </div>
@@ -250,7 +125,6 @@
     </div>
 </div>
 
-<!-- Data for chart JSON -->
 <script type="application/json" id="datosGrafica">
 {
     "categorias": {{ categorias_json|safe }},
@@ -260,99 +134,44 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Handle modal
-        const modal = document.getElementById('modalEliminar');
-        if (modal) {
-            modal.addEventListener('show.bs.modal', function (e) {
-                const btn = e.relatedTarget;
-                const id = btn.getAttribute('data-id');
-                const desc = btn.getAttribute('data-desc');
-                document.getElementById('modalDesc').textContent = '"' + desc + '"';
-                document.getElementById('formEliminar').action = '/ingreso/eliminar/' + id + '/';
-            });
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modalEliminar');
+    if (modal) {
+        modal.addEventListener('show.bs.modal', function (e) {
+            const btn = e.relatedTarget;
+            document.getElementById('modalDesc').textContent = '"' + btn.getAttribute('data-desc') + '"';
+            document.getElementById('formEliminar').action = '/ingreso/eliminar/' + btn.getAttribute('data-id') + '/';
+        });
+    }
+
+    try {
+        const datos = JSON.parse(document.getElementById('datosGrafica').textContent);
+        const categorias = datos.categorias;
+        const montos = datos.montos;
+        if (!categorias || categorias.length === 0) {
+            const ctxEl = document.getElementById('chartIngresos');
+            if (ctxEl) ctxEl.parentElement.innerHTML = '<div class="es-empty"><div class="es-empty__icon"><i class="bi bi-bar-chart"></i></div><div class="es-fs-sm">Aún no hay datos de ingresos.</div></div>';
+            return;
         }
-
-        // Income chart by category
-        try {
-            const datosJSON = document.getElementById('datosGrafica');
-            if (!datosJSON) {
-                console.log('Sin datos de gráfica');
-                return;
-            }
-
-            const datos = JSON.parse(datosJSON.textContent);
-            const categorias = datos.categorias;
-            const montos = datos.montos;
-
-            if (categorias && categorias.length > 0) {
-                const colores = [
-                    'rgba(40, 167, 69, 0.7)',
-                    'rgba(23, 162, 184, 0.7)',
-                    'rgba(0, 123, 255, 0.7)',
-                    'rgba(111, 66, 193, 0.7)',
-                    'rgba(220, 53, 69, 0.7)',
-                    'rgba(253, 126, 20, 0.7)',
-                    'rgba(255, 193, 7, 0.7)',
-                    'rgba(52, 73, 94, 0.7)',
-                    'rgba(155, 89, 182, 0.7)',
-                    'rgba(26, 188, 156, 0.7)'
-                ];
-
-                const borde = colores.map(color => color.replace('0.7', '1'));
-                const ctx = document.getElementById('chartIngresos');
-
-                if (ctx) {
-                    new Chart(ctx, {
-                        type: 'doughnut',
-                        data: {
-                            labels: categorias,
-                            datasets: [{
-                                data: montos,
-                                backgroundColor: colores.slice(0, categorias.length),
-                                borderColor: borde.slice(0, categorias.length),
-                                borderWidth: 2,
-                                hoverOffset: 15
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                    labels: {
-                                        padding: 15,
-                                        font: {
-                                            size: 13,
-                                            weight: '500'
-                                        }
-                                    }
-                                },
-                                tooltip: {
-                                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                                    padding: 12,
-                                    titleFont: { size: 14 },
-                                    bodyFont: { size: 13 },
-                                    callbacks: {
-                                        label: function (context) {
-                                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                            const valor = context.parsed;
-                                            const porcentaje = ((valor / total) * 100).toFixed(1);
-                                            return '$' + valor.toFixed(2) + ' (' + porcentaje + '%)';
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    });
+        const palette = ['#16a34a','#22c55e','#84cc16','#0ea5e9','#3b82f6','#8b5cf6','#ec4899','#f59e0b','#06b6d4','#64748b'];
+        new Chart(document.getElementById('chartIngresos'), {
+            type: 'doughnut',
+            data: { labels: categorias, datasets: [{ data: montos, backgroundColor: palette.slice(0, categorias.length), borderWidth: 3, borderColor: '#ffffff', hoverOffset: 10 }] },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 14, font: { family: 'Inter', size: 12, weight: '600' }, color: '#0f172a', usePointStyle: true } },
+                    tooltip: {
+                        backgroundColor: '#0f172a', cornerRadius: 8, padding: 10, titleFont: { family: 'Inter' }, bodyFont: { family: 'Inter' },
+                        callbacks: { label: ctx => { const t = ctx.dataset.data.reduce((a,b)=>a+b,0); const p = t ? (ctx.parsed / t * 100).toFixed(1) : 0; return ' $' + ctx.parsed.toFixed(2) + ' (' + p + '%)'; } }
+                    }
                 }
             }
-        } catch (error) {
-            console.error('Error gráfica:', error);
-        }
-    });
+        });
+    } catch (e) { console.error('Error gráfica ingresos:', e); }
+});
 </script>
 {% endblock %}

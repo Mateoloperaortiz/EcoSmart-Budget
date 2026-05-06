@@ -1,81 +1,74 @@
 {% extends 'base.html' %}
+{% load l10n %}
 
-{% block title %}Presupuesto Restante{% endblock %}
+{% block title %}Presupuesto restante — EcoSmart{% endblock %}
+{% block page_title %}Presupuesto restante{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width: 980px;">
-
-    <div class="text-center mb-4">
-        <span class="badge rounded-pill text-bg-success px-3 py-2 mb-2">
-            <i class="bi bi-bar-chart-line me-1"></i> Finanzas personales
-        </span>
-        <h1 class="h3 fw-bold mb-1">Presupuesto Restante</h1>
-        <p class="text-muted small mb-0">Periodo: {{ mes }}/{{ anio }}</p>
+<div class="es-page-head">
+    <div class="es-page-head__text">
+        <span class="es-eyebrow">Periodo {{ mes }}/{{ anio }}</span>
+        <h2 class="es-page-head__title">Resumen por categoría</h2>
+        <p class="es-page-head__sub">Cuánto te queda este mes en cada categoría con presupuesto asignado.</p>
     </div>
-
-    <div class="card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <p class="section-label mb-0">Resumen por categoría</p>
-            <span class="badge text-bg-light border">{{ presupuestos|length }} categorías</span>
-        </div>
-
-        {% if presupuestos %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Categoría</th>
-                            <th class="text-end">Límite</th>
-                            <th class="text-end">Gastos</th>
-                            <th class="text-end">Restante</th>
-                            <th class="text-end">% Utilizado</th>
-                            <th class="text-center">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in presupuestos %}
-                            <tr>
-                                <td class="fw-semibold">{{ item.presupuesto.categoria.nombre }}</td>
-                                <td class="text-end">${{ item.presupuesto.monto_limite }}</td>
-                                <td class="text-end text-danger fw-semibold">${{ item.total_gastos }}</td>
-                                <td class="text-end {% if item.restante < 0 %}text-danger{% else %}text-success{% endif %} fw-bold">${{ item.restante }}</td>
-                                <td class="text-end">{{ item.porcentaje }}%</td>
-                                <td class="text-center">
-                                    {% if item.estado == 'Tope Máximo' %}
-                                        <span class="badge text-bg-danger"><i class="bi bi-x-octagon-fill me-1"></i>Tope Máximo</span>
-                                    {% elif item.estado == 'Crítico' %}
-                                        <span class="badge text-bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i>Crítico</span>
-                                    {% else %}
-                                        <span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i>OK</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="text-center py-4 text-muted">
-                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-                No hay presupuestos asignados para este mes y año.
-            </div>
-        {% endif %}
+    <div class="es-page-head__actions">
+        <a href="{% url 'budget_create' %}" class="es-btn es-btn--soft-primary"><i class="bi bi-plus-circle"></i> Nuevo presupuesto</a>
+        <a href="{% url 'expense_record' %}" class="es-btn es-btn--ghost"><i class="bi bi-dash-circle"></i> Registrar gasto</a>
     </div>
-
-    <div class="text-center mt-4 d-flex justify-content-center gap-2 flex-wrap">
-        <a href="{% url 'budget_create' %}" class="btn btn-outline-success">
-            <i class="bi bi-plus-circle me-1"></i> Crear presupuesto
-        </a>
-        <a href="{% url 'manage_categories' %}" class="btn btn-outline-primary">
-            <i class="bi bi-folder2-open me-1"></i> Gestionar categorías
-        </a>
-        <a href="{% url 'expense_record' %}" class="btn btn-outline-danger">
-            <i class="bi bi-arrow-up-circle me-1"></i> Registrar gasto
-        </a>
-        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Volver al inicio
-        </a>
-    </div>
-
 </div>
+
+{% if presupuestos %}
+<div class="es-card">
+    <div class="es-table-wrap">
+        <table class="es-table">
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th class="is-numeric">Límite</th>
+                    <th class="is-numeric">Gastos</th>
+                    <th class="is-numeric">Restante</th>
+                    <th>Utilización</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in presupuestos %}
+                <tr>
+                    <td class="is-strong">{{ item.presupuesto.categoria.nombre }}</td>
+                    <td class="is-numeric">${{ item.presupuesto.monto_limite }}</td>
+                    <td class="is-numeric es-text-danger es-fw-600">${{ item.total_gastos }}</td>
+                    <td class="is-numeric es-fw-700 {% if item.restante < 0 %}es-text-danger{% else %}es-text-success{% endif %}">${{ item.restante }}</td>
+                    <td class="es-progress-cell">
+                        <div class="es-row es-gap-sm">
+                            <div class="es-progress es-flex-1">
+                                <div class="es-progress__bar {% if item.estado == 'Tope Máximo' %}es-progress__bar--danger{% elif item.estado == 'Crítico' %}es-progress__bar--warning{% endif %}" style="width:{% if item.porcentaje > 100 %}100{% else %}{{ item.porcentaje|unlocalize }}{% endif %}%"></div>
+                            </div>
+                            <span class="es-help es-numeric es-nowrap">{{ item.porcentaje }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if item.estado == 'Tope Máximo' %}
+                            <span class="es-badge es-badge--danger es-badge--dot">Tope máximo</span>
+                        {% elif item.estado == 'Crítico' %}
+                            <span class="es-badge es-badge--warning es-badge--dot">Crítico</span>
+                        {% else %}
+                            <span class="es-badge es-badge--success es-badge--dot">OK</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="es-card">
+    <div class="es-empty">
+        <div class="es-empty__icon"><i class="bi bi-pie-chart"></i></div>
+        <div><strong>Sin presupuestos para este periodo</strong></div>
+        <div class="es-fs-sm">Aún no has asignado presupuestos para {{ mes }}/{{ anio }}.</div>
+        <a href="{% url 'budget_create' %}" class="es-btn es-btn--primary es-mt-3"><i class="bi bi-plus-circle"></i> Crear presupuesto</a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

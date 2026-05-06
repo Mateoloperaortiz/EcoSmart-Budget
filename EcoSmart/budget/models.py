@@ -1,4 +1,3 @@
-# budget/models.py
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -11,7 +10,6 @@ class Categoria(models.Model):
         return self.nombre
 
 
-# FR3
 class Ingreso(models.Model):
     descripcion = models.CharField(max_length=200)
     monto       = models.DecimalField(max_digits=10, decimal_places=2)
@@ -23,7 +21,6 @@ class Ingreso(models.Model):
         return self.descripcion
 
 
-# FR4
 class Gasto(models.Model):
     descripcion = models.CharField(max_length=200)
     monto       = models.DecimalField(max_digits=10, decimal_places=2)
@@ -35,7 +32,6 @@ class Gasto(models.Model):
         return self.descripcion
 
 
-# FR5
 class Presupuesto(models.Model):
     categoria    = models.ForeignKey(Categoria, on_delete=models.CASCADE)
     monto_limite = models.DecimalField(max_digits=10, decimal_places=2)
